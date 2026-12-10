@@ -26,7 +26,12 @@ def normalize_wineventlog(df: pd.DataFrame) -> pd.DataFrame:
         if col in df:
             df[col] = df[col].astype(str).str.lower()
     if "_time" in df:
-        df["_time"] = pd.to_datetime(df["_time"], errors="coerce")
+        df["_time"] = pd.to_datetime(
+            df["_time"].astype(str).str.replace(
+                r"\s+[A-Za-z]{2,5}$", "", regex=True
+            ),
+        errors="coerce",
+    )
     if "_serial" in df:
         df = df.drop_duplicates(subset=["_serial"])
     return df
@@ -148,10 +153,11 @@ def analyze_dns(df: pd.DataFrame) -> pd.DataFrame:
                 break
     if "host" not in result:
         result["host"] = "unknown"
+        py  
     return result[["host", "category"]]
 
 
-if__name__ == "__main__":
+if __name__ == "__main__":
     win_df = normalize_wineventlog(load_wineventlog(WIN_LOG_FILE))
     dns_df = normalize_dns(load_dns(DNS_LOG_FILE))
 
